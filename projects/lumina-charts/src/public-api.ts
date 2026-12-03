@@ -5,3 +5,5 @@ export * from './lib/chart-data';
 export * from './lib/chart-presets';
 export * from './lib/ionic.directive';
 export * from './lib/chart-ui';
+export * from './lib/card.component';
+export * from './lib/card-widgets.component';

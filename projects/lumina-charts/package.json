@@ -1,6 +1,6 @@
 {
   "name": "lumina-charts",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Gráficas para Angular: una API sencilla, temas cuidados y el poder de ECharts.",
   "license": "MIT",
   "peerDependencies": {

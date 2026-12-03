@@ -175,8 +175,8 @@ export class LuminaChartComponent implements AfterViewInit, OnChanges, OnDestroy
       const config = this.currentConfig;
       const preserve = this.previous?.type === config.type && config.preserveState !== false;
       const state = preserve ? this.getState() : undefined;
-      const width = this.canvas.nativeElement.getBoundingClientRect().width;
-      const option = buildChartOption({ ...config, messages: this.texts }, { width, reducedMotion: this.document.defaultView?.matchMedia('(prefers-reduced-motion: reduce)').matches });
+      const { width, height } = this.canvas.nativeElement.getBoundingClientRect();
+      const option = buildChartOption({ ...config, messages: this.texts }, { width, height, reducedMotion: this.document.defaultView?.matchMedia('(prefers-reduced-motion: reduce)').matches });
       option.aria = { enabled: true, ...option.aria, label: { ...option.aria?.label, description: this.chartLabel } };
       this.instance.setOption(option, { notMerge: true });
       if (state) {
@@ -207,7 +207,7 @@ export class LuminaChartComponent implements AfterViewInit, OnChanges, OnDestroy
         if (!width || !height) return;
         if (!this.instance) { void this.initialize(); return; }
         this.instance.resize();
-        if (this.dirty || (width < 480) !== this.compact) this.render();
+        if (this.dirty || this.currentConfig.activityCalendar || (width < 480) !== this.compact) this.render();
       });
     });
   };

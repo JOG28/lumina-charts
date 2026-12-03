@@ -1,5 +1,15 @@
 # Historial de versiones
 
+## 0.4.0 · 3 de diciembre de 2026
+
+- Añade tarjetas standalone de contenido, KPI con tendencia y minigráfica, progreso de metas, resumen y actividad reciente.
+- Incluye temas claro/oscuro, estado de carga, contenido proyectado y variantes visuales para tarjetas generales.
+- Añade `activityCalendarChart` con fechas ISO validadas, tablas y celdas cuadradas adaptables al contenedor.
+- Mejora la escala de intensidad y el tema oscuro del calendario y del detalle de ejemplos.
+- Añade la sección Tarjetas a la galería, guía de uso y seis pruebas de regresión.
+- Valida las nuevas exportaciones en Angular 22.2.4 con el tarball real.
+- Hace que el build de las aplicaciones termine con el resultado del compilador aunque el CLI 22.3 deje workers abiertos.
+
 ## 0.3.0 · 3 de diciembre de 2026
 
 - Corrige el estado vacío cuando se agregan opciones de presentación y permite controlarlo con `empty`.

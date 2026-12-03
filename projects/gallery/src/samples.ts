@@ -1,4 +1,4 @@
-import { ChartConfig, ChartType, ganttChart, rangeAreaChart } from 'lumina-charts';
+import { ChartConfig, ChartType, ganttChart, rangeAreaChart, activityCalendarChart } from 'lumina-charts';
 import type { EChartsOption } from 'echarts';
 
 export interface Sample { type: ChartType; name: string; category: string; description: string; config: ChartConfig; }
@@ -44,7 +44,7 @@ export const SAMPLES: Sample[] = [
   { type: 'gantt', name: 'Gantt', category: 'Avanzadas', description: 'Duraciones y avance de tus tareas.', config: ganttChart([{ name: 'Diseño', start: 1, end: 5, progress: 1 }, { name: 'Desarrollo', start: 3, end: 12, progress: .6 }, { name: 'Pruebas', start: 9, end: 15, progress: .2 }]) },
   { type: 'rangeArea', name: 'Área de rango', category: 'Tendencias', description: 'Visualiza incertidumbre y límites de un intervalo.', config: rangeAreaChart([{label:'Ene',low:18,high:35}, {label:'Feb',low:22,high:45}, {label:'Mar',low:30,high:55}, {label:'Abr',low:24,high:48}, {label:'May',low:35,high:65}, {label:'Jun',low:42,high:78}]) },
   { type: 'tree', name: 'Árbol jerárquico', category: 'Avanzadas', description: 'Toca los nodos para desplegar sus ramas.', config: { type: 'tree', legend: false, option: { series: [{ type: 'tree', left: '14%', right: '20%', top: '10%', bottom: '10%', symbolSize: 10, label: { position: 'left' }, leaves: { label: { position: 'right' } }, initialTreeDepth: 2, data: [{ name: 'Equipo', children: [{ name: 'Producto', children: [{ name: 'Diseño' }, { name: 'Código' }] }, { name: 'Negocio', children: [{ name: 'Ventas' }, { name: 'Soporte' }] }] }] }] } } },
-  { type: 'calendar', name: 'Calendario de actividad', category: 'Distribución', description: 'Cada día tiene una intensidad diferente.', config: { type: 'calendar', legend: false, option: { calendar: { top: 42, left: 40, right: 15, bottom: 30, range: ['2026-01-01', '2026-03-31'], cellSize: ['auto', 18], yearLabel: { show: false }, dayLabel: { firstDay: 1, nameMap: ['D', 'L', 'M', 'X', 'J', 'V', 'S'] }, monthLabel: { nameMap: ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'] } }, visualMap: { show: false, min: 0, max: 10, inRange: { color: ['#eeeafa', '#7462e8'] } }, series: [{ type: 'heatmap', coordinateSystem: 'calendar', data: Array.from({length: 90}, (_, i) => [new Date(Date.UTC(2026, 0, i + 1)).toISOString().slice(0,10), (i * 7 + 3) % 11]) }] } } }
+  { type: 'calendar', name: 'Calendario de actividad', category: 'Distribución', description: 'Tu actividad diaria, semana a semana.', config: activityCalendarChart(Array.from({length: 90}, (_, i) => ({ date: new Date(Date.UTC(2026, 0, i + 1)).toISOString().slice(0, 10), value: (i * 7 + 3) % 11 })), {range: ['2026-01-01', '2026-03-31']}) }
 ];
 
 // Give the simplified examples meaningful data for their particular semantics.

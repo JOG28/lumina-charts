@@ -1,4 +1,4 @@
-# Lúmina Charts 0.3
+# Lúmina Charts 0.4
 
 Gráficas Angular 21 y 22 standalone, gratuitas, con motor Apache ECharts 6.
 
@@ -74,3 +74,11 @@ Los cambios mantienen los valores predeterminados de la API existente. Consulta
 Para medir el motor: `node scripts/benchmark-engine.mjs`. Los resultados quedan en
 `dist/engine-benchmark/results.json`; no equivalen al tamaño total ni al rendimiento
 real de una aplicación Angular en navegador.
+
+## Tarjetas y calendario de actividad
+
+Incluye `LuminaCardComponent`, `LuminaKpiCardComponent`, `LuminaProgressCardComponent`,
+`LuminaSummaryCardComponent` y `LuminaActivityCardComponent`, componentes standalone
+con temas claro/oscuro y estado de carga. La galería tiene una sección **Tarjetas**
+con ejemplos. `activityCalendarChart()` crea un calendario de actividad adaptable
+con fechas validadas y tabla de datos. Consulta [la guía de tarjetas y calendario](docs/CARDS.md).

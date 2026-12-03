@@ -25,6 +25,7 @@ export function chartToTable(config: ChartConfig, overrides?: Partial<ChartMessa
     if (config.table.rows.some(row => row.length !== config.table!.headers.length)) throw new Error('La tabla debe tener una celda por encabezado.');
     return { headers: [...config.table.headers], rows: config.table.rows.map(row => [...row]) };
   }
+  if (config.type === 'calendar' && config.activityCalendar) return { headers: [messages.category, messages.series], rows: config.activityCalendar.days.map(day => [day.date, day.value]) };
   if (config.points) return { headers: [messages.series, messages.name, 'X', 'Y', messages.size], rows: config.points.flatMap((s, i) => s.data.map(p => [seriesName(s.name, i), p.name ?? '', p.x, p.y, p.size ?? null])) };
   if (config.type === 'histogram') {
     const result = histogram(config.values ?? [], config.bins);
@@ -70,6 +71,7 @@ export function isChartEmpty(config: ChartConfig | undefined): boolean {
     if (series.some(s => !('data' in s) || (s.data != null && !Array.isArray(s.data) && !ArrayBuffer.isView(s.data)) || ('nodes' in s && Array.isArray(s.nodes) && s.nodes.length))) return false;
     return true;
   }
+  if (config.type === 'calendar' && config.activityCalendar) return !config.activityCalendar.days.length;
   if (native?.dataset && !config.data && !config.points && config.values === undefined) return false;
   if (config.type === 'histogram') return !config.values?.length;
   if (config.points && ['scatter', 'bubble'].includes(config.type)) return !config.points.some(s => s.data.length);

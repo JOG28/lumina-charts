@@ -3,14 +3,16 @@ import { bootstrapApplication } from '@angular/platform-browser';
 import { ChartConfig, LuminaChartComponent } from 'lumina-charts';
 import { SAMPLES, Sample } from './samples';
 import { CapabilitiesComponent } from './capabilities';
+import { CardsComponent } from './cards';
 
 @Component({
-  selector: 'app-root', standalone: true, imports: [LuminaChartComponent, CapabilitiesComponent],
+  selector: 'app-root', standalone: true, imports: [LuminaChartComponent, CapabilitiesComponent, CardsComponent],
   template: `
   <aside [attr.inert]="selected() ? '' : null"><a class="brand" href="#" (click)="page.set('gallery')"><span class="logo">l<span>ı</span></span> lúmina<span class="brand-dot">.</span></a>
-    <div class="workspace">◈ <span>Angular Charts</span><span class="version">v0.2</span></div>
+    <div class="workspace">◈ <span>Angular Charts</span><span class="version">v0.4</span></div>
     <div class="nav-label">TU BIBLIOTECA</div>
     <button class="nav" [class.active]="page() === 'gallery'" (click)="category.set('Todas'); page.set('gallery')"><span>▦</span> Galería de gráficas <small>{{samples.length}}</small></button>
+    <button class="nav" [class.active]="page() === 'cards'" (click)="page.set('cards')"><span>▣</span> Tarjetas <small>5 tipos</small></button>
     <button class="nav" [class.active]="page() === 'docs'" (click)="page.set('docs')"><span>⌘</span> Primeros pasos <span class="arrow">↗</span></button>
     <button class="nav" [class.active]="page() === 'features'" (click)="page.set('features')"><span>✧</span> Funciones avanzadas</button>
     <button class="nav" [class.active]="page() === 'mobile'" (click)="page.set('mobile')"><span>▯</span> Ionic y móvil</button>
@@ -22,7 +24,7 @@ import { CapabilitiesComponent } from './capabilities';
   <main [class.dark]="dark()" [attr.inert]="selected() ? '' : null">
     <header><div class="breadcrumb">Biblioteca <span>/</span> <b>{{pageNames[page()]}}</b></div><div class="header-right"><span class="angular-badge">▲ Angular 21</span><button class="icon-button" (click)="dark.set(!dark())" [attr.aria-label]="dark() ? 'Activar tema claro' : 'Activar tema oscuro'">{{dark() ? '☀' : '☾'}}</button><a class="header-link" href="https://echarts.apache.org/en/option.html" target="_blank" rel="noopener">API ECharts ↗</a></div></header>
     <div class="content">
-    <nav class="page-tabs" aria-label="Secciones de la biblioteca"><button [class.current]="page() === 'gallery'" (click)="page.set('gallery')">Galería</button><button [class.current]="page() === 'features'" (click)="page.set('features')">Funciones avanzadas</button><button [class.current]="page() === 'mobile'" (click)="page.set('mobile')">Ionic y móvil</button><button [class.current]="page() === 'docs'" (click)="page.set('docs')">Documentación</button></nav>
+    <nav class="page-tabs" aria-label="Secciones de la biblioteca"><button [class.current]="page() === 'cards'" (click)="page.set('cards')">Tarjetas</button><button [class.current]="page() === 'gallery'" (click)="page.set('gallery')">Galería</button><button [class.current]="page() === 'features'" (click)="page.set('features')">Funciones avanzadas</button><button [class.current]="page() === 'mobile'" (click)="page.set('mobile')">Ionic y móvil</button><button [class.current]="page() === 'docs'" (click)="page.set('docs')">Documentación</button></nav>
     @if (page() === 'gallery') {
       <div class="eyebrow"><span></span> MENOS CÓDIGO. MÁS HISTORIAS.</div>
       <section class="intro"><div><h1>Tus datos merecen<br>verse <em>increíbles.</em></h1><p>Gráficas bonitas, interactivas y fáciles de integrar en Angular.<br>Elige una, conecta tus datos y deja que hablen.</p></div><button class="primary" (click)="page.set('docs')">Comenzar a crear <span>↗</span></button></section>
@@ -33,6 +35,8 @@ import { CapabilitiesComponent } from './capabilities';
       <div class="chart-grid">@for (sample of filtered(); track sample.type) { <article class="chart-card"><div class="card-heading"><div><h3>{{sample.name}}</h3><p>{{sample.description}}</p></div><button class="card-menu" aria-label="Ver ejemplo y código" (click)="openSample(sample, $event)">↗</button></div><lumina-chart [config]="themed(sample.config)" [label]="sample.name" height="235px"/><div class="card-footer"><span><i></i> {{sample.category}}</span><button (click)="openSample(sample, $event)">Ver código <b>↗</b></button></div></article> }</div>
       @if (!filtered().length) { <div class="no-results">No encontramos gráficas con ese nombre.<button (click)="search.set(''); category.set('Todas')">Mostrar todas</button></div> }
       <div class="custom-banner"><span>✧</span><div><h3>Tu imaginación no tiene un tipo de gráfica.</h3><p>Usa la opción avanzada para mapas GeoJSON y configuraciones personalizadas de ECharts.</p></div><button (click)="page.set('docs')">Explorar la API ↗</button></div>
+    } @else if (page() === 'cards') {
+      <app-cards [dark]="dark()"/>
     } @else if (page() === 'features') {
       <app-capabilities [dark]="dark()"/>
     } @else if (page() === 'mobile') {
@@ -48,14 +52,14 @@ import { CapabilitiesComponent } from './capabilities';
     <footer><span class="footer-brand">lúmina.</span><span>Creada para que tus datos lleguen más lejos.</span><span>MIT · Gratis, también para uso comercial ↗</span></footer>
     </div>
   </main>
-  @if (selected(); as sample) { <div class="modal-backdrop" (click)="closeSample()"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" (click)="$event.stopPropagation()" (keydown)="modalKeys($event)" tabindex="0"><button class="close" aria-label="Cerrar" (click)="closeSample()">×</button><div class="eyebrow">TU SIGUIENTE GRÁFICA</div><h2 id="modal-title">{{sample.name}}</h2><lumina-chart [config]="themed(sample.config)" [label]="sample.name" [tools]="true"/><p>Importa LuminaChartComponent y utiliza esta configuración:</p><pre>{{code(sample)}}</pre><button class="primary" (click)="copy(code(sample))">{{copied() ? 'Copiado ✓' : 'Copiar configuración'}}</button>@if (hasFunction(sample)) { <p>Este ejemplo contiene funciones. Copia el ejemplo TypeScript completo de samples.ts o usa los helpers ganttChart()/rangeAreaChart().</p> }</section></div> }
+  @if (selected(); as sample) { <div class="modal-backdrop" (click)="closeSample()"><section class="modal" [class.dark]="dark()" role="dialog" aria-modal="true" aria-labelledby="modal-title" (click)="$event.stopPropagation()" (keydown)="modalKeys($event)" tabindex="0"><button class="close" aria-label="Cerrar" (click)="closeSample()">×</button><div class="eyebrow">TU SIGUIENTE GRÁFICA</div><h2 id="modal-title">{{sample.name}}</h2><lumina-chart [config]="themed(sample.config)" [label]="sample.name" [tools]="true"/><p>Importa LuminaChartComponent y utiliza esta configuración:</p><pre>{{code(sample)}}</pre><button class="primary" (click)="copy(code(sample))">{{copied() ? 'Copiado ✓' : 'Copiar configuración'}}</button>@if (hasFunction(sample)) { <p>Este ejemplo contiene funciones. Copia el ejemplo TypeScript completo de samples.ts o usa los helpers ganttChart()/rangeAreaChart().</p> }</section></div> }
   `
 })
 export class App {
-  pageNames = {gallery:'Galería',docs:'Documentación',features:'Funciones avanzadas',mobile:'Ionic y móvil'};
+  pageNames = {cards:'Tarjetas',gallery:'Galería',docs:'Documentación',features:'Funciones avanzadas',mobile:'Ionic y móvil'};
   samples = SAMPLES;
   categories = [{name: 'Tendencias', icon: '⌁'}, {name: 'Comparación', icon: '▥'}, {name: 'Composición', icon: '◔'}, {name: 'Distribución', icon: '⠿'}, {name: 'Avanzadas', icon: '⬡'}];
-  category = signal('Todas'); search = signal(''); dark = signal(false); page = signal<'gallery' | 'docs' | 'features' | 'mobile'>('gallery'); selected = signal<Sample | null>(null); copied = signal(false);
+  category = signal('Todas'); search = signal(''); dark = signal(false); page = signal<'gallery' | 'docs' | 'features' | 'mobile' | 'cards'>('gallery'); selected = signal<Sample | null>(null); copied = signal(false);
   filtered = computed(() => this.samples.filter(s => (this.category() === 'Todas' || s.category === this.category()) && (s.name + s.type + s.description).toLocaleLowerCase('es').normalize('NFD').replace(/[\u0300-\u036f]/g, '').includes(this.search().toLocaleLowerCase('es').normalize('NFD').replace(/[\u0300-\u036f]/g, ''))));
   count(category: string) { return this.samples.filter(s => s.category === category).length; }
   private themeCache = new WeakMap<ChartConfig, {light: ChartConfig; dark: ChartConfig}>();

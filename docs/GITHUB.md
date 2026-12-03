@@ -13,7 +13,7 @@ npm run build
 npm pack ./dist/lumina-charts --pack-destination .
 ```
 
-El paquete resultante se puede instalar en otro proyecto Angular 21/22 mediante `npm install /ruta/lumina-charts-0.3.0.tgz echarts`.
+El paquete resultante se puede instalar en otro proyecto Angular 21/22 mediante `npm install /ruta/lumina-charts-0.4.0.tgz echarts`.
 
 No se versionan node_modules, dist, cachés de Angular, archivos tgz, credenciales npm ni archivos .env. El paquete se vuelve a construir a partir del código y package-lock.json.
 

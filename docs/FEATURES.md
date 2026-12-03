@@ -70,3 +70,9 @@ const forecast = rangeAreaChart([
 ```
 
 Son factories tipadas que crean las series `custom` y una tabla de datos. Sus funciones de renderizado deben conservarse como TypeScript: no se pueden serializar íntegramente a JSON.
+
+## Tarjetas de dashboard y calendario
+
+Cinco componentes standalone para contenido, KPI, metas, resumen y actividad, más
+el helper `activityCalendarChart` para calendarios con fechas ISO. Consulta
+[tarjetas y calendario](CARDS.md) para importar y configurar cada componente.

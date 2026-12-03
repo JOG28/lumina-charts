@@ -18,6 +18,8 @@ export interface ChartData { labels: string[]; series: ChartSeries[]; }
 export interface ChartConfig {
   type: ChartType;
   data?: ChartData;
+  /** Daily activity heatmap. Use activityCalendarChart to validate and infer its range. */
+  activityCalendar?: { days: ActivityDay[]; range: [string, string]; max?: number };
   option?: EChartsOption;
   /** Default replace preserves the original top-level override behavior. */
   optionMerge?: 'replace' | 'preserve';
@@ -59,7 +61,7 @@ export interface ChartConfig {
 export interface ChartClick { name: string; seriesName?: string; dataIndex?: number; value: unknown; }
 export interface ChartInteraction { type: 'datazoom' | 'legendselectchanged' | 'brushselected'; payload: unknown; }
 export interface ChartExport { format: 'svg' | 'png' | 'csv' | 'json'; content: string; filename: string; }
-export interface ChartLayout { width?: number; reducedMotion?: boolean; }
+export interface ChartLayout { width?: number; height?: number; reducedMotion?: boolean; }
 
 export interface ChartTokens {
   surface: string;
@@ -97,3 +99,5 @@ export interface ChartMessages {
   interval: string;
   frequency: string;
 }
+
+export interface ActivityDay { date: string; value: number; }

@@ -35,3 +35,21 @@ Estas verificaciones nuevas no incluyen inspección visual en navegador, auditor
 - Versiones de workspace y paquete actualizadas a 0.3.0; enlaces al repositorio añadidos al manifiesto publicado.
 - Repetidas sobre 0.3.0: 25 pruebas aprobadas, build completo y compilación del tarball real en Angular 22.2.4.
 - Tarball revisado: `lumina-charts-0.3.0.tgz`, 10 archivos, 52 421 bytes comprimidos. Incluye licencia, README, tres guías, módulo Angular y tipos; no incluye credenciales ni dependencias empaquetadas.
+
+## Tarjetas y calendario de actividad · cambios locales
+
+- Cinco componentes standalone exportados: tarjeta general, KPI, progreso, resumen y actividad. La galería añade una sección Tarjetas con filtros, ejemplos y control de carga.
+- `activityCalendarChart` valida fechas/valores/rangos, genera tabla y adapta celdas cuadradas al tamaño. Corregido también el tema del modal de ejemplos.
+- `npm test`: 31 pruebas aprobadas. Seis pruebas nuevas cubren validación de fechas, tablas, render real SVG del calendario a varios anchos y temas, formatos/tendencias KPI, minigráficas y progreso.
+- `npm run test:compat`: tarball compilado e instalado con Angular 22.2.4; compila los cinco componentes y el calendario nuevos.
+- Biblioteca compilada con `build:lib`. Galería e Ionic generados sin errores; el CLI 22.3 instalado previamente dejó abiertos los workers del build de la galería. Se verificaron ambos builds mediante `.compat/verify-build.mjs`, que espera el resultado del CLI y termina con ese código (ambos 0), sin modificar las dependencias del usuario.
+- Revisión en navegador: tarjetas en claro/oscuro y a un ancho CSS aproximado de 387 px sin desbordamiento; filtros con teclado, carga y progreso accesible al 78%; calendario y modal oscuros, escala 0–10 y tabla con encabezados Fecha/Actividad y 90 filas.
+- `git diff --check`: sin errores. Los cambios previos de package.json/package-lock.json se conservaron. Estos cambios de tarjetas y calendario aún no se publican en npm.
+
+## Preparación de publicación 0.4.0 · 3 de diciembre de 2026
+
+- Versiones de workspace y paquete actualizadas a 0.4.0; historial de cambios y documentación actualizados.
+- `npm test`: 31 pruebas aprobadas sobre la versión final.
+- `npm run test:compat`: tarball 0.4.0 instalado y compilado correctamente con Angular 22.2.4; incluye las cinco tarjetas y el calendario.
+- `npm run build`: biblioteca, galería e Ionic completan con código 0. `scripts/build-app.mjs` espera el resultado del CLI y sale con ese mismo código para evitar que los workers mantengan abierto el proceso. Se conserva la versión del CLI que ya estaba instalada.
+- Tarball revisado: `lumina-charts-0.4.0.tgz`, 11 archivos, 69 668 bytes comprimidos; incluye la guía de tarjetas/calendario. SHA-1: `064cd30276e62c9505d35b0a047f29b88d022e62`.

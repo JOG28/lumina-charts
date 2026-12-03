@@ -1,6 +1,6 @@
-# Lúmina Charts 0.3
+# Lúmina Charts 0.4
 
-Biblioteca Angular 21 y 22 de gráficas interactivas para web, Ionic y WebView, gratuita para uso personal y comercial, con 35 ejemplos y galería en español. Código propio bajo MIT; motor Apache ECharts bajo Apache-2.0. No necesita API keys, cuentas ni servicios externos. La versión 0.3.0 incorpora las mejoras de integración y admite Angular 21 y 22. Instálala con npm install lumina-charts echarts.
+Biblioteca Angular 21 y 22 de gráficas interactivas para web, Ionic y WebView, gratuita para uso personal y comercial, con 35 ejemplos y galería en español. Código propio bajo MIT; motor Apache ECharts bajo Apache-2.0. No necesita API keys, cuentas ni servicios externos. La versión 0.4.0 añade tarjetas para dashboards y mejora el calendario de actividad, con soporte para Angular 21 y 22. Instálala con npm install lumina-charts echarts.
 
 Incluye zoom y navegador, crosshair, selección de región, líneas/bandas de referencia, drilldown, sincronización, datos en vivo acotados, exportación SVG/PNG/CSV/JSON, tablas accesibles y estado de zoom/leyenda. [Guía móvil](docs/MOBILE.md) · [Funciones y límites](docs/FEATURES.md).
 
@@ -139,3 +139,11 @@ Los cambios mantienen los valores predeterminados de la API existente. Consulta
 Para medir el motor: `node scripts/benchmark-engine.mjs`. Los resultados quedan en
 `dist/engine-benchmark/results.json`; no equivalen al tamaño total ni al rendimiento
 real de una aplicación Angular en navegador.
+
+## Tarjetas y calendario de actividad
+
+Incluye `LuminaCardComponent`, `LuminaKpiCardComponent`, `LuminaProgressCardComponent`,
+`LuminaSummaryCardComponent` y `LuminaActivityCardComponent`, componentes standalone
+con temas claro/oscuro y estado de carga. La galería tiene una sección **Tarjetas**
+con ejemplos. `activityCalendarChart()` crea un calendario de actividad adaptable
+con fechas validadas y tabla de datos. Consulta [la guía de tarjetas y calendario](docs/CARDS.md).

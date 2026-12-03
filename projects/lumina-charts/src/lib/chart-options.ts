@@ -2,6 +2,7 @@ import type { EChartsOption, SeriesOption } from 'echarts';
 import { CHART_TYPES, ChartConfig, ChartLayout } from './chart.types';
 import { histogram } from './chart-data';
 import { chartTokens, resolveChartMessages } from './chart-ui';
+import { activityCalendarChart } from './chart-presets';
 
 export const LUMINA_COLORS = ['#7462e8', '#32b6a0', '#f0b45b', '#e77ca2', '#5b9fe8', '#ae86db'];
 const simple = new Set(['line', 'area', 'bar', 'horizontalBar', 'stackedBar', 'pie', 'donut', 'scatter', 'bubble', 'radar', 'gauge', 'funnel', 'stepLine', 'stackedArea', 'normalizedBar', 'waterfall', 'histogram', 'rose', 'radialBar', 'combo', 'pictorialBar']);
@@ -10,7 +11,7 @@ export const CARTESIAN_TYPES = new Set(['line', 'area', 'bar', 'horizontalBar', 
 /** Pure builder. Native options replace top-level properties unless optionMerge is preserve. */
 export function buildChartOption(config: ChartConfig, layout: ChartLayout = {}): EChartsOption {
   if (!CHART_TYPES.includes(config.type)) throw new Error(`Tipo de gráfica desconocido: ${config.type}`);
-  if (!simple.has(config.type) && !config.option) throw new Error(`${config.type} requiere option con datos de ECharts.`);
+  if (!simple.has(config.type) && !config.option && !(config.type === 'calendar' && config.activityCalendar)) throw new Error(`${config.type} requiere option con datos de ECharts.`);
   const compact = layout.width !== undefined && layout.width < 480;
   const tokens = chartTokens(config.theme, config.tokens);
   const messages = resolveChartMessages(config.messages);
@@ -95,6 +96,36 @@ export function buildChartOption(config: ChartConfig, layout: ChartLayout = {}):
     base.xAxis = { type: 'value', minInterval: config.integerAxis ? 1 : undefined, axisLabel: { color: text, formatter: formatValue }, splitLine: { lineStyle: { color: grid } } };
     base.yAxis = { type: 'value', minInterval: config.integerAxis ? 1 : undefined, axisLabel: { color: text, formatter: formatValue }, splitLine: { lineStyle: { color: grid } } };
     base.series = config.points.map((s, i) => ({ name: s.name?.trim() ? s.name : `${messages.series} ${i + 1}`, type: 'scatter', data: s.data.map(p => ({ name: p.name, value: [p.x, p.y, p.size ?? 12] })), symbolSize: config.type === 'bubble' ? value => Math.min(80, Math.max(4, Number(value[2]))) : 9, large: config.performance ?? false }));
+  }
+  if (config.type === 'calendar' && config.activityCalendar) {
+    const activity = activityCalendarChart(config.activityCalendar.days, config.activityCalendar).activityCalendar!;
+    const start = Date.parse(`${activity.range[0]}T00:00:00Z`), end = Date.parse(`${activity.range[1]}T00:00:00Z`);
+    const weekday = (new Date(start).getUTCDay() + 6) % 7;
+    const weeks = Math.ceil(((end - start) / 86400000 + 1 + weekday) / 7);
+    const width = layout.width ?? 600, height = layout.height ?? 235;
+    const cell = Math.max(2, Math.min(24, Math.floor((width - 48) / weeks), Math.floor((height - 90) / 7)));
+    const dateFormat = new Intl.DateTimeFormat(config.locale ?? 'es-MX', { dateStyle: 'medium', timeZone: 'UTC' });
+    const monthFormat = new Intl.DateTimeFormat(config.locale ?? 'es-MX', { month: 'short', timeZone: 'UTC' });
+    const dayFormat = new Intl.DateTimeFormat(config.locale ?? 'es-MX', { weekday: 'narrow', timeZone: 'UTC' });
+    base.calendar = {
+      top: 36, left: Math.max(32, Math.round((width - weeks * cell + 24) / 2)), cellSize: [cell, cell], range: activity.range,
+      yearLabel: { show: false }, splitLine: { show: false },
+      itemStyle: { color: tokens.grid, borderColor: tokens.surface, borderWidth: 2 },
+      dayLabel: { show: cell >= 6, firstDay: 1, margin: 10, color: text, fontSize: 10,
+        nameMap: Array.from({ length: 7 }, (_, i) => dayFormat.format(new Date(Date.UTC(2026, 0, 4 + i)))) },
+      monthLabel: { show: cell * 4 >= 24, margin: 12, color: text, fontSize: 11,
+        nameMap: Array.from({ length: 12 }, (_, i) => monthFormat.format(new Date(Date.UTC(2026, i, 1)))) }
+    };
+    const maxActivity = activity.max ?? Math.max(1, ...activity.days.map(day => day.value));
+    base.visualMap = { type: 'continuous', show: true, min: 0, max: maxActivity, text: [formatValue(maxActivity), formatValue(0)],
+      orient: 'horizontal', left: 'center', bottom: 8, itemWidth: 8, itemHeight: 70, calculable: false,
+      textStyle: { color: text, fontSize: 10 }, inRange: { color: config.colors ?? [config.theme === 'dark' ? '#35304f' : '#eeeafa', tokens.accent] } };
+    base.tooltip = { trigger: 'item', confine: true, renderMode: 'richText', formatter: params => {
+      const value = (Array.isArray(params) ? params[0] : params).value;
+      return Array.isArray(value) ? `${dateFormat.format(new Date(`${value[0]}T00:00:00Z`))}\n${formatValue(Number(value[1]))}` : '';
+    } };
+    base.series = [{ type: 'heatmap', coordinateSystem: 'calendar', data: activity.days.map(day => [day.date, day.value]),
+      itemStyle: { borderColor: tokens.surface, borderWidth: Math.min(2, cell / 5), borderRadius: Math.min(3, cell / 4) }, emphasis: { itemStyle: { borderColor: tokens.focus, borderWidth: 2 } } }];
   }
   if (CARTESIAN_TYPES.has(config.type)) {
     if (zoom) {

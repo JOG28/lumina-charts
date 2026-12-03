@@ -1,5 +1,5 @@
 import type { CustomSeriesOption } from 'echarts';
-import type { ChartConfig } from './chart.types';
+import type { ActivityDay, ChartConfig } from './chart.types';
 
 export interface GanttTask { name: string; start: number; end: number; progress?: number; }
 export interface RangePoint { label: string; low: number; high: number; }
@@ -39,4 +39,29 @@ export function rangeAreaChart(points: readonly RangePoint[]): ChartConfig {
     }, clip: true, data: points.map((p, i) => [i, p.low, p.high])
   };
   return { type: 'rangeArea', legend: false, table: { headers: ['Categoría', 'Mínimo', 'Máximo'], rows: points.map(p => [p.label, p.low, p.high]) }, option: { xAxis: { type: 'category', boundaryGap: false, data: points.map(p => p.label) }, yAxis: { type: 'value' }, series: [series] } };
+}
+
+export interface ActivityCalendarOptions { range?: [string, string]; max?: number; dateLabel?: string; valueLabel?: string; }
+/** ISO calendar dates, without timezone conversion. Missing dates have no observation. */
+export function activityCalendarChart(days: readonly ActivityDay[], options: ActivityCalendarOptions = {}): ChartConfig {
+  const dateValue = (date: string) => {
+    const time = /^\d{4}-\d{2}-\d{2}$/.test(date) ? Date.parse(`${date}T00:00:00Z`) : NaN;
+    if (!Number.isFinite(time) || new Date(time).toISOString().slice(0, 10) !== date) throw new Error('Usa fechas válidas YYYY-MM-DD.');
+    return time;
+  };
+  const seen = new Set<string>();
+  for (const day of days) {
+    dateValue(day.date);
+    if (!Number.isFinite(day.value) || day.value < 0) throw new Error('La actividad requiere valores finitos positivos o cero.');
+    if (seen.has(day.date)) throw new Error('Cada fecha debe tener una sola observación.');
+    seen.add(day.date);
+  }
+  const sorted = days.map(day => ({ ...day })).sort((a, b) => a.date.localeCompare(b.date));
+  const range: [string, string] | undefined = options.range ? [...options.range] : sorted.length ? [sorted[0].date, sorted[sorted.length - 1].date] : undefined;
+  if (!range) throw new Error('Indica range para un calendario sin datos.');
+  const start = dateValue(range[0]), end = dateValue(range[1]);
+  if (end < start || end - start > 365 * 86400000) throw new Error('El rango debe estar ordenado y abarcar como máximo 366 días.');
+  if (sorted.some(day => day.date < range[0] || day.date > range[1])) throw new Error('Las fechas deben estar dentro del rango.');
+  if (options.max !== undefined && (!Number.isFinite(options.max) || options.max <= 0)) throw new Error('max debe ser finito y mayor que cero.');
+  return { type: 'calendar', legend: false, table: { headers: [options.dateLabel ?? 'Fecha', options.valueLabel ?? 'Actividad'], rows: sorted.map(day => [day.date, day.value]) }, activityCalendar: { days: sorted, range, max: options.max } };
 }
