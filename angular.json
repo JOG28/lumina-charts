@@ -24,5 +24,8 @@
         "serve": {"builder": "@angular/build:dev-server", "options": {"buildTarget": "mobile-demo:build"}}
       }
     }
+  },
+  "cli": {
+    "analytics": false
   }
 }

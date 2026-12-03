@@ -30,6 +30,8 @@ jobs:
         run: npm test
       - name: Build library, gallery and Ionic example
         run: npm run build
+      - name: Install and compile the package in Angular 22.2.4
+        run: npm run test:compat
       - name: Prepare installable package without publishing
         run: npm pack ./dist/lumina-charts --pack-destination .
       - name: Keep package for manual testing

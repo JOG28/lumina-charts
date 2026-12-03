@@ -13,7 +13,7 @@ npm run build
 npm pack ./dist/lumina-charts --pack-destination .
 ```
 
-El paquete resultante se puede instalar en otro proyecto Angular 21 mediante `npm install /ruta/lumina-charts-0.2.0.tgz echarts`.
+El paquete resultante se puede instalar en otro proyecto Angular 21/22 mediante `npm install /ruta/lumina-charts-0.3.0.tgz echarts`.
 
 No se versionan node_modules, dist, cachés de Angular, archivos tgz, credenciales npm ni archivos .env. El paquete se vuelve a construir a partir del código y package-lock.json.
 
@@ -24,8 +24,9 @@ No se versionan node_modules, dist, cachés de Angular, archivos tgz, credencial
 1. Instalación reproducible con npm ci.
 2. Pruebas unitarias y render SVG de los 35 ejemplos.
 3. Compilación de biblioteca, galería y aplicación Ionic.
-4. Creación de un paquete instalable con npm pack.
-5. Conservación del paquete como artefacto descargable durante 7 días.
+4. Instalación y compilación del tarball real en Angular 22.2.4 sin forzar peer dependencies.
+5. Creación de un paquete instalable con npm pack.
+6. Conservación del paquete como artefacto descargable durante 7 días.
 
 Se ejecuta al subir commits, abrir/actualizar pull requests o manualmente desde Actions. Solo necesita lectura del repositorio; no usa credenciales de npm ni contiene un paso de publicación.
 
@@ -37,6 +38,6 @@ El estado verde en GitHub solo se puede confirmar después del primer push y de 
 - Comprobar exportación y compartir con Capacitor en Android/iOS.
 - Elegir nombre npm y completar repositorio, autor y enlaces en el paquete.
 - Revisar las dependencias de desarrollo y ejecutar npm audit --omit=dev.
-- Publicar una beta cuando el paquete probado esté aprobado.
+- Publicar la versión aprobada como latest; usar beta solo para futuras versiones de prueba.
 
 Referencias oficiales: [checkout](https://github.com/actions/checkout), [Node](https://github.com/actions/setup-node), [artefactos](https://github.com/actions/upload-artifact).

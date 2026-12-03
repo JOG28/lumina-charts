@@ -1,20 +1,22 @@
 {
   "name": "lumina-charts-workspace",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "scripts": {
     "start": "ng serve gallery",
     "build": "npm run build:lib && ng build gallery && ng build mobile-demo",
     "start:mobile": "ng serve mobile-demo --port 4201",
     "build:lib": "node scripts/sync-package-docs.mjs && ng build lumina-charts",
-    "test": "tsx --test tests/*.test.ts"
+    "test": "tsx --test tests/*.test.ts",
+    "test:compat": "npm run build:lib && node scripts/test-angular22.mjs"
   },
   "dependencies": {
     "@angular/common": "^21.0.0",
     "@angular/compiler": "^21.0.0",
     "@angular/core": "^21.0.0",
     "@angular/platform-browser": "^21.0.0",
-    "echarts": "^6.0.0",
+    "echarts": "^6.1.0",
+    "lumina-charts": "^0.2.1",
     "rxjs": "^7.8.2",
     "tslib": "^2.8.1"
   },

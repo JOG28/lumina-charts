@@ -1,19 +1,19 @@
 # Ionic, Capacitor y Angular móvil
 
-Lúmina 0.2.0 incluye una biblioteca Angular 21, un adaptador Ionic opcional sin dependencia de Ionic y una aplicación de ejemplo con Ionic 9 + Capacitor 8.
+Lúmina 0.3.0 incluye una biblioteca compilada con Angular 21 y compatible con Angular 21/22, un adaptador Ionic opcional sin dependencia de Ionic y una aplicación de ejemplo con Ionic 9 + Capacitor 8.
 
 ## Alcance
 
 | Entorno | Integración |
 | --- | --- |
-| Angular 21 en navegador móvil | Componente standalone, SVG o Canvas |
+| Angular 21/22 en navegador móvil | Componente standalone, SVG o Canvas |
 | Ionic Angular + Capacitor | Adaptador de ciclo de vida y exportaciones para Filesystem/Share |
 | Ionic Angular + Cordova | Mismo componente WebView; la aplicación aporta sus plugins para archivos/compartir |
 | Angular PWA | Mismo componente; el service worker de la aplicación debe cachear los bundles para arranque sin conexión |
 | Otros shells con Angular en WebView | Componente estándar; `active`, `pause`, `resume`, `resize` para el ciclo de vida del shell |
 | NativeScript y renderizadores sin DOM | No se puede montar directamente. Alojar la aplicación Angular compilada en un WebView y crear el puente de datos específico del host |
 
-La versión del paquete declara Angular 21 como peer dependency. No se afirma compatibilidad con todas las versiones de Angular ni con componentes nativos que no tengan DOM.
+La versión 0.3.0 declara el rango ^21.0.0 || ^22.0.0 para @angular/core y @angular/common. La biblioteca se compila con Angular 21 para mantener soporte para esa versión. npm run test:compat instala el tarball real en Angular 22.2.4 con TypeScript 6.0.3 y compila la aplicación de prueba. No se afirma compatibilidad con todas las versiones de Angular ni con componentes nativos que no tengan DOM.
 
 ## Iniciar el ejemplo
 

@@ -16,8 +16,8 @@ La selección se inspira en necesidades que cubren herramientas como [AG Charts 
 | Rendimiento | `performance: true` | LTTB para líneas, modo grande/progresivo para series compatibles |
 | Exportación | `exportImage()`, `exportPng()`, `exportData()` | SVG/PNG/CSV/JSON en cliente, sin servicio externo |
 | Integración nativa | `exportMode="emit"` / `chartExport` | Contenido para Capacitor Filesystem/Share u otros plugins del host |
-| Tabla de datos | `[tools]="true"` → Ver datos | Tabla HTML con encabezados/caption; muestra hasta 200 filas y exporta todas |
-| Localización | `locale`, `decimals` | Formato numérico con Intl; textos de controles en español |
+| Tabla de datos | `tableMode="always"` / `"toggle"` o `[tools]="true"` | Tabla HTML con encabezados/caption; muestra hasta 200 filas y exporta todas |
+| Localización | `locale`, `numberFormat`, `messages` | Formato numérico con Intl; diccionario global y por componente |
 | Adaptación móvil | Inputs `pointer`, `active`, `renderer`; `luminaIonic` | Web móvil y WebView, no renderizador nativo sin DOM |
 
 No se incluyen PDF/XLSX, anotaciones de dibujo libre o editables, editor de dependencias Gantt, indicadores financieros automáticos, 3D, sonificación ni garantía de cumplimiento integral WCAG. No se promete rendimiento de un millón de puntos: mide tu caso y selecciona Canvas/muestreo cuando proceda.
@@ -40,7 +40,7 @@ const config: ChartConfig = {
   (interaction)="onInteraction($event)" />
 ```
 
-La propiedad `option` tiene prioridad a nivel superior. Por ejemplo, `option.dataZoom` reemplaza el zoom generado y `option.series` reemplaza las series. Las anotaciones y bandas se aplican a una copia de la primera serie cartesiana visible.
+Por defecto, `option` tiene prioridad a nivel superior. `optionMerge: 'preserve'` conserva objetos de presentación compatibles; consulta [las reglas de integración](INTEGRATION.md). Por ejemplo, `option.dataZoom` reemplaza el zoom generado y `option.series` reemplaza las series. Las anotaciones y bandas se aplican a una copia de la primera serie cartesiana visible.
 
 Los métodos `setOption()` y el acceso a la instancia de `chartReady` son una salida avanzada: los cambios directos al motor no modifican automáticamente `config`, las tablas de exportación ni el árbol de drilldown. Para mantenerlos coherentes, actualiza la configuración y los datos de origen.
 

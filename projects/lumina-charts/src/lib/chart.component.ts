@@ -2,52 +2,76 @@ import { AfterViewInit, ChangeDetectionStrategy, Component, ElementRef, EventEmi
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import type { ECharts, EChartsOption } from 'echarts';
 import { buildChartOption, CARTESIAN_TYPES } from './chart-options';
-import { chartToTable, tableToCsv } from './chart-data';
+import { chartToTable, isChartEmpty, tableToCsv } from './chart-data';
+import { chartTokens, LUMINA_MESSAGES, resolveChartMessages } from './chart-ui';
 import { joinChartGroup } from './chart-sync';
-import type { ChartClick, ChartConfig, ChartExport, ChartInteraction, ChartState, ChartTable } from './chart.types';
+import type { ChartClick, ChartConfig, ChartExport, ChartInteraction, ChartMessages, ChartState, ChartTable } from './chart.types';
 
 @Component({
   selector: 'lumina-chart', standalone: true, changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    '[attr.data-theme]': 'currentConfig?.theme ?? "light"',
+    '[style.--lumina-default-surface]': 'tokens.surface',
+    '[style.--lumina-default-text]': 'tokens.text',
+    '[style.--lumina-default-border]': 'tokens.border',
+    '[style.--lumina-default-focus]': 'tokens.focus',
+    '[style.--lumina-default-accent]': 'tokens.accent',
+    '[style.--lumina-default-export-background]': 'tokens.exportBackground'
+  },
   template: `
-    @if (depth()) { <button class="back" (click)="drillUp()">← Volver al nivel anterior</button> }
+    @if (depth()) { <button class="back" (click)="drillUp()">{{texts.back}}</button> }
     @if (tools) {
-      <div class="toolbar" role="group" aria-label="Herramientas de gráfica">
-        @if (canZoom) {
-          <button aria-label="Acercar gráfica" (click)="zoomBy(.7)">＋</button>
-          <button aria-label="Alejar gráfica" (click)="zoomBy(1.4)">−</button>
-          <button (click)="resetZoom()">Restablecer zoom</button>
+      <div class="toolbar" role="group" [attr.aria-label]="texts.tools">
+        @if (interactionControls && canZoom) {
+          <button [attr.aria-label]="texts.zoomIn" (click)="zoomBy(.7)">＋</button>
+          <button [attr.aria-label]="texts.zoomOut" (click)="zoomBy(1.4)">−</button>
+          <button (click)="resetZoom()">{{texts.resetZoom}}</button>
         }
-        <button (click)="requestExport('svg')" [disabled]="renderer !== 'svg'">SVG</button>
-        <button (click)="requestExport('png')">PNG</button>
+        @if (exports) {
+        <button [attr.aria-label]="texts.exportSvg" (click)="requestExport('svg')" [disabled]="renderer !== 'svg'">SVG</button>
+        <button [attr.aria-label]="texts.exportPng" (click)="requestExport('png')">PNG</button>
         @if (table.rows.length) {
-          <button (click)="requestExport('csv')">CSV</button><button (click)="requestExport('json')">JSON</button>
-          <button [attr.aria-expanded]="showTable()" (click)="showTable.set(!showTable())">{{showTable() ? 'Ocultar datos' : 'Ver datos'}}</button>
+          <button [attr.aria-label]="texts.exportCsv" (click)="requestExport('csv')">CSV</button><button [attr.aria-label]="texts.exportJson" (click)="requestExport('json')">JSON</button>
+        }
+        }
+        @if (tableDisplay === 'toggle' && table.rows.length) {
+          <button [attr.aria-expanded]="showTable()" (click)="showTable.set(!showTable())">{{showTable() ? texts.hideData : texts.showData}}</button>
         }
       </div>
+    }
+    @if (!tools && tableDisplay === 'toggle' && table.rows.length) {
+      <div class="toolbar"><button [attr.aria-expanded]="showTable()" (click)="showTable.set(!showTable())">{{showTable() ? texts.hideData : texts.showData}}</button></div>
     }
     <div class="plot" [style.height]="height" [attr.aria-busy]="loading">
-      <div class="chart" #canvas role="img" [attr.aria-label]="label" tabindex="0" (keydown)="onKey($event)"></div>
-      @if (loading) { <div class="status" role="status">Cargando datos…</div> }
-      @else if (error()) { <div class="status" role="alert">{{error()}}</div> }
-      @else if (empty) { <div class="status" role="status">Sin datos para mostrar</div> }
+      <div class="chart" #canvas role="img" [attr.aria-label]="chartLabel" tabindex="0" (keydown)="onKey($event)"></div>
+      @if (loading) { <div class="status" role="status">{{texts.loading}}</div> }
+      @else if (error()) { <div class="status" role="alert">{{texts.error}}</div> }
+      @else if (empty) { <div class="status" role="status">{{texts.empty}}</div> }
     </div>
     @if (notice()) { <p class="notice" role="status">{{notice()}}</p> }
-    @if (showTable() && table.rows.length) {
-      <div class="data-table" tabindex="0" role="region" [attr.aria-label]="'Datos: ' + label">
-        <table><caption>{{label}}</caption><thead><tr>@for (header of table.headers; track $index) { <th scope="col">{{header}}</th> }</tr></thead>
+    @if ((tableDisplay === 'always' || (tableDisplay === 'toggle' && showTable())) && table.rows.length) {
+      <div class="data-table" tabindex="0" role="region" [attr.aria-label]="dataLabel">
+        <table><caption>{{chartLabel}}</caption><thead><tr>@for (header of table.headers; track $index) { <th scope="col">{{header}}</th> }</tr></thead>
         <tbody>@for (row of table.rows.slice(0, 200); track $index) { <tr>@for (cell of row; track $index) { <td>{{cell ?? '—'}}</td> }</tr> }</tbody></table>
       </div>
-      @if (table.rows.length > 200) { <p class="notice">Mostrando 200 filas. Exporta CSV o JSON para obtener todos los datos.</p> }
+      @if (table.rows.length > 200) { <p class="notice">{{texts.tableLimit}}</p> }
     }
   `,
-  styles: [`:host{display:block;position:relative;min-width:0;color:var(--lumina-muted,var(--ion-text-color,#73798c));font:12px system-ui}.plot{position:relative;min-height:100px}.chart{width:100%;height:100%;min-height:100px}.chart:focus-visible{outline:2px solid #7462e8;outline-offset:-2px}.status{position:absolute;inset:0;display:grid;place-items:center;padding:16px;text-align:center;background:var(--lumina-surface,var(--ion-background-color,#fff))}.toolbar{display:flex;flex-wrap:wrap;gap:4px;padding:4px 0 8px}.toolbar button,.back{font:inherit;min-height:44px;min-width:44px;padding:7px 10px;border:1px solid #7462e835;border-radius:7px;background:var(--lumina-surface,var(--ion-background-color,#fff));color:inherit;cursor:pointer}.toolbar button:hover,.back:hover{border-color:#7462e8}.toolbar button:disabled{opacity:.4;cursor:default}button:focus-visible{outline:2px solid #7462e8;outline-offset:2px}.back{margin-bottom:6px}.notice{font-size:11px}.data-table{overflow:auto;max-height:330px;margin-top:12px;border:1px solid #7462e830;border-radius:8px}table{border-collapse:collapse;width:100%;font:12px system-ui;text-align:left}caption{padding:12px;text-align:left;font-weight:600}td,th{padding:10px 12px;border-top:1px solid #7462e820;white-space:nowrap}th{position:sticky;top:0;background:var(--lumina-surface,var(--ion-background-color,#fff))}`]
+  styles: [`:host{display:block;position:relative;min-width:0;color:var(--lumina-text,var(--lumina-muted,var(--ion-text-color,var(--lumina-default-text,#73798c))));font:12px system-ui}.plot{position:relative;min-height:100px}.chart{width:100%;height:100%;min-height:100px}.chart:focus-visible{outline:2px solid var(--lumina-focus,var(--lumina-default-focus,#7462e8));outline-offset:-2px}.status{position:absolute;inset:0;display:grid;place-items:center;padding:16px;text-align:center;background:var(--lumina-surface,var(--ion-background-color,var(--lumina-default-surface,#fff)))}.toolbar{display:flex;flex-wrap:wrap;gap:4px;padding:4px 0 8px}.toolbar button,.back{font:inherit;min-height:44px;min-width:44px;padding:7px 10px;border:1px solid var(--lumina-border,var(--lumina-default-border,#c4c8d4));border-radius:7px;background:var(--lumina-surface,var(--ion-background-color,var(--lumina-default-surface,#fff)));color:inherit;cursor:pointer}.toolbar button:hover,.back:hover{border-color:var(--lumina-accent,var(--lumina-default-accent,#7462e8))}.toolbar button:disabled{opacity:.4;cursor:default}button:focus-visible{outline:2px solid var(--lumina-focus,var(--lumina-default-focus,#7462e8));outline-offset:2px}.back{margin-bottom:6px}.notice{font-size:11px}.data-table{overflow:auto;max-height:330px;margin-top:12px;border:1px solid var(--lumina-border,var(--lumina-default-border,#c4c8d4));border-radius:8px}table{border-collapse:collapse;width:100%;font:12px system-ui;text-align:left}caption{padding:12px;text-align:left;font-weight:600}td,th{padding:10px 12px;border-top:1px solid var(--lumina-border,var(--lumina-default-border,#c4c8d4));white-space:nowrap}th{position:sticky;top:0;background:var(--lumina-surface,var(--ion-background-color,var(--lumina-default-surface,#fff)))}`]
 })
 export class LuminaChartComponent implements AfterViewInit, OnChanges, OnDestroy {
   @Input({ required: true }) config!: ChartConfig;
   @Input() height = '300px';
-  @Input() label = 'Gráfica interactiva';
+  private customLabel?: string;
+  @Input() get label(): string { return this.customLabel ?? this.texts.chartLabel; }
+  set label(value: string) { this.customLabel = value; }
+  @Input() messages?: Partial<ChartMessages>;
   @Input() loading = false;
   @Input() tools = false;
+  /** Undefined preserves legacy behavior: tools enables the table toggle. */
+  @Input() tableMode?: 'off' | 'toggle' | 'always';
+  @Input() exports = true;
+  @Input() interactionControls = true;
   @Input() renderer: 'svg' | 'canvas' = 'svg';
   @Input() pointer: 'auto' | 'coarse' | 'fine' = 'auto';
   @Input() active = true;
@@ -61,6 +85,7 @@ export class LuminaChartComponent implements AfterViewInit, OnChanges, OnDestroy
   @Output() chartExport = new EventEmitter<ChartExport>();
   @Output() drillChange = new EventEmitter<{ depth: number; config: ChartConfig }>();
   @ViewChild('canvas', { static: true }) private canvas!: ElementRef<HTMLDivElement>;
+  private globalMessages = inject(LUMINA_MESSAGES, { optional: true });
   private platform = inject(PLATFORM_ID);
   private document = inject(DOCUMENT);
   private zone = inject(NgZone);
@@ -84,12 +109,14 @@ export class LuminaChartComponent implements AfterViewInit, OnChanges, OnDestroy
   readonly notice = signal('');
   readonly showTable = signal(false);
   get currentConfig(): ChartConfig { return this.child() ?? this.config; }
-  get table(): ChartTable { try { return chartToTable(this.currentConfig); } catch { return { headers: [], rows: [] }; } }
+  get texts(): ChartMessages { return resolveChartMessages(this.globalMessages, this.currentConfig?.messages, this.messages); }
+  get chartLabel(): string { return this.label; }
+  get dataLabel(): string { return this.texts.dataLabel.replace('{label}', this.chartLabel); }
+  get tokens() { return chartTokens(this.currentConfig?.theme, this.currentConfig?.tokens); }
+  get tableDisplay(): 'off' | 'toggle' | 'always' { return this.tableMode ?? (this.tools ? 'toggle' : 'off'); }
+  get table(): ChartTable { try { return chartToTable(this.currentConfig, this.texts); } catch { return { headers: [], rows: [] }; } }
   get canZoom(): boolean { return !!this.currentConfig?.zoom && CARTESIAN_TYPES.has(this.currentConfig.type); }
-  get empty(): boolean {
-    const config = this.currentConfig;
-    return !config?.option && !(config?.type === 'histogram' && config.values?.length) && !config?.points?.some(s => s.data.length) && !config?.data?.series.some(s => s.data.length);
-  }
+  get empty(): boolean { return isChartEmpty(this.currentConfig); }
   private get available(): boolean { return this.ready && !this.destroyed && this.active && !this.suspended && !this.document.hidden; }
   ngAfterViewInit(): void {
     if (!isPlatformBrowser(this.platform)) return;
@@ -149,8 +176,8 @@ export class LuminaChartComponent implements AfterViewInit, OnChanges, OnDestroy
       const preserve = this.previous?.type === config.type && config.preserveState !== false;
       const state = preserve ? this.getState() : undefined;
       const width = this.canvas.nativeElement.getBoundingClientRect().width;
-      const option = buildChartOption(config, { width, reducedMotion: this.document.defaultView?.matchMedia('(prefers-reduced-motion: reduce)').matches });
-      option.aria = { enabled: true, ...option.aria, label: { ...option.aria?.label, description: this.label } };
+      const option = buildChartOption({ ...config, messages: this.texts }, { width, reducedMotion: this.document.defaultView?.matchMedia('(prefers-reduced-motion: reduce)').matches });
+      option.aria = { enabled: true, ...option.aria, label: { ...option.aria?.label, description: this.chartLabel } };
       this.instance.setOption(option, { notMerge: true });
       if (state) {
         if (JSON.stringify(this.previous?.zoom) !== JSON.stringify(config.zoom)) state.zoom = [];
@@ -229,15 +256,18 @@ export class LuminaChartComponent implements AfterViewInit, OnChanges, OnDestroy
     this.child.set(this.history.length ? parent : null); this.depth.set(this.history.length); this.previous = undefined;
     this.render(); this.drillChange.emit({ depth: this.depth(), config: this.currentConfig });
   }
+  private get exportBackground(): string {
+    return this.currentConfig.exportBackground ?? (this.document.defaultView?.getComputedStyle(this.canvas.nativeElement).getPropertyValue('--lumina-export-background').trim() || this.tokens.exportBackground);
+  }
   /** Original synchronous API. SVG requires the SVG renderer. */
   exportImage(): string | undefined {
     if (this.renderer !== 'svg') return undefined;
-    return this.instance?.getDataURL({ type: 'svg', backgroundColor: this.currentConfig.theme === 'dark' ? '#1b2030' : '#ffffff' });
+    return this.instance?.getDataURL({ type: 'svg', backgroundColor: this.exportBackground });
   }
   async exportPng(scale = 2): Promise<string | undefined> {
     if (!this.instance || !isPlatformBrowser(this.platform)) return undefined;
     if (!Number.isFinite(scale) || scale < 1 || scale > 4) throw new Error('La escala debe estar entre 1 y 4.');
-    const backgroundColor = this.currentConfig.theme === 'dark' ? '#1b2030' : '#ffffff';
+    const backgroundColor = this.exportBackground;
     if (this.renderer === 'canvas') return this.instance.getDataURL({ type: 'png', pixelRatio: scale, backgroundColor });
     const svg = this.exportImage();
     if (!svg) return undefined;
@@ -254,7 +284,7 @@ export class LuminaChartComponent implements AfterViewInit, OnChanges, OnDestroy
     return canvas.toDataURL('image/png');
   }
   exportData(format: 'csv' | 'json' = 'csv'): string {
-    const table = chartToTable(this.currentConfig);
+    const table = chartToTable(this.currentConfig, this.texts);
     return format === 'csv' ? tableToCsv(table) : JSON.stringify(table, null, 2);
   }
   async requestExport(format: ChartExport['format']): Promise<void> {
@@ -263,7 +293,7 @@ export class LuminaChartComponent implements AfterViewInit, OnChanges, OnDestroy
       if (!content) return;
       const payload = { format, content, filename: `lumina-chart.${format}` };
       this.chartExport.emit(payload);
-      if (this.exportMode === 'emit') { this.notice.set('Exportación preparada para la aplicación.'); return; }
+      if (this.exportMode === 'emit') { this.notice.set(this.texts.exportReady); return; }
       const anchor = this.document.createElement('a');
       let url: string | undefined;
       if (format === 'csv' || format === 'json') {
@@ -271,7 +301,7 @@ export class LuminaChartComponent implements AfterViewInit, OnChanges, OnDestroy
       } else anchor.href = content;
       anchor.download = payload.filename; this.document.body.appendChild(anchor); anchor.click(); anchor.remove();
       if (url) { const downloadUrl = url; const timer = setTimeout(() => { URL.revokeObjectURL(downloadUrl); this.revokeTimers.delete(timer); }, 1000); this.revokeTimers.add(timer); }
-      this.notice.set(`Exportación ${format.toUpperCase()} preparada.`);
+      this.notice.set(this.texts.exportPrepared.replace('{format}', format.toUpperCase()));
     } catch (error) { this.fail(error); }
   }
   private disposeInstance(): void { this.leaveGroup?.(); this.leaveGroup = undefined; this.instance?.dispose(); this.instance = undefined; this.previous = undefined; }

@@ -1,6 +1,6 @@
-# Lúmina Charts 0.2
+# Lúmina Charts 0.3
 
-Biblioteca Angular 21 de gráficas interactivas para web, Ionic y WebView, gratuita para uso personal y comercial, con 35 ejemplos y galería en español. Código propio bajo MIT; motor Apache ECharts bajo Apache-2.0. No necesita API keys, cuentas ni servicios externos. El nombre npm es provisional y este paquete aún no se ha publicado.
+Biblioteca Angular 21 y 22 de gráficas interactivas para web, Ionic y WebView, gratuita para uso personal y comercial, con 35 ejemplos y galería en español. Código propio bajo MIT; motor Apache ECharts bajo Apache-2.0. No necesita API keys, cuentas ni servicios externos. La versión 0.3.0 incorpora las mejoras de integración y admite Angular 21 y 22. Instálala con npm install lumina-charts echarts.
 
 Incluye zoom y navegador, crosshair, selección de región, líneas/bandas de referencia, drilldown, sincronización, datos en vivo acotados, exportación SVG/PNG/CSV/JSON, tablas accesibles y estado de zoom/leyenda. [Guía móvil](docs/MOBILE.md) · [Funciones y límites](docs/FEATURES.md).
 
@@ -18,6 +18,7 @@ Abre http://localhost:4200. La galería incluye filtros, buscador, tema oscuro, 
 ```sh
 npm test
 npm run build
+npm run test:compat
 ```
 
 La biblioteca compilada queda en `dist/lumina-charts`, la galería en `dist/gallery/browser` y el ejemplo Ionic en `dist/mobile-demo/browser`.
@@ -106,8 +107,35 @@ cd dist/lumina-charts
 npm pack --dry-run
 ```
 
-Antes de publicar, elige un nombre npm disponible y actualiza los metadatos del paquete. La publicación no forma parte de la creación local. La biblioteca distribuye todo el motor ECharts mediante importación dinámica; no es una selección modular mínima de cada tipo de gráfica.
+El paquete se publica en npm como `lumina-charts`. La creación local con `build:lib` no publica automáticamente. La biblioteca distribuye todo el motor ECharts mediante importación dinámica; no es una selección modular mínima de cada tipo de gráfica.
 
 La galería y la biblioteca usan fuentes locales de respaldo; no descargan fuentes externas.
 
 Referencias: [bibliotecas Angular](https://angular.dev/tools/libraries/creating-libraries), [ECharts](https://echarts.apache.org/), [API de opciones](https://echarts.apache.org/en/option.html).
+
+## Compatibilidad Angular 22
+
+La corrección 0.2.1 admite Angular 21 y 22. Ejecuta `npm run test:compat` para instalar el tarball real en Angular 22.2.4 y compilarlo sin forzar dependencias. Consulta [la guía de actualización](docs/ANGULAR-COMPATIBILITY.md).
+
+## Mejoras de integración (diciembre de 2026)
+
+Los cambios mantienen los valores predeterminados de la API existente. Consulta
+[la guía de integración](docs/INTEGRATION.md) para reglas, traducciones y ejemplos.
+
+- El estado vacío examina los datos aunque `option` contenga estilos. `empty`
+  permite resolver configuraciones nativas con datasets o transformaciones opacas.
+- `integerAxis`, `numberFormat`, `valueFormatter` y `colorByPoint` simplifican los
+  casos habituales sin reconstruir ejes ni tooltips.
+- `optionMerge: 'preserve'` combina objetos de presentación admitidos. El valor
+  predeterminado sigue siendo `'replace'`; arreglos y `series` siempre se reemplazan.
+- `theme` y `tokens` controlan gráfica, controles, estados, tabla y exportaciones.
+  `exportBackground: 'transparent'` permite exportar sin fondo.
+- `tableMode="always"` o `tableMode="toggle"` funcionan con `[tools]="false"`.
+  `exports` e `interactionControls` permiten reducir la barra de herramientas.
+- `LUMINA_MESSAGES`, `config.messages` y el input `messages` personalizan textos
+  y etiquetas accesibles. `locale` sigue controlando solo el formato numérico.
+- Series sin nombre reciben un nombre alternativo localizado, también en CSV/JSON.
+
+Para medir el motor: `node scripts/benchmark-engine.mjs`. Los resultados quedan en
+`dist/engine-benchmark/results.json`; no equivalen al tamaño total ni al rendimiento
+real de una aplicación Angular en navegador.

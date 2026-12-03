@@ -1,6 +1,6 @@
-# Lúmina Charts 0.2
+# Lúmina Charts 0.3
 
-Gráficas Angular 21 standalone, gratuitas, con motor Apache ECharts 6.
+Gráficas Angular 21 y 22 standalone, gratuitas, con motor Apache ECharts 6.
 
 ```ts
 import { LuminaChartComponent, ChartConfig } from 'lumina-charts';
@@ -27,7 +27,7 @@ treemap, sunburst, sankey, graph, parallel, themeRiver, tree, calendar y custom,
 la configuración nativa de ECharts. Registra tu GeoJSON con `registerMap` para mapas.
 
 `theme: 'dark'`, `colors`, `legend`, `animation` y `smooth` personalizan la presentación.
-`option` reemplaza opciones al mismo nivel, sin combinación profunda.
+`option` reemplaza opciones al mismo nivel por defecto; `optionMerge: 'preserve'` combina objetos de presentación admitidos.
 Los gráficos de composición usan la primera serie; gauge usa el primer valor.
 Scatter y bubble usan categorías en `data` o XY/tamaños variables en `points`.
 Histograma usa `values` y `bins`. Gantt y rango tienen factories `ganttChart`
@@ -51,3 +51,26 @@ Guías incluidas: [móvil](docs/MOBILE.md) y [funciones y límites](docs/FEATURE
 Inicialización en navegador, compatible con SSR sin render de gráfica en servidor.
 
 Código MIT; ECharts conserva su licencia Apache-2.0.
+
+## Mejoras de integración (diciembre de 2026)
+
+Los cambios mantienen los valores predeterminados de la API existente. Consulta
+[la guía de integración](docs/INTEGRATION.md) para reglas, traducciones y ejemplos.
+
+- El estado vacío examina los datos aunque `option` contenga estilos. `empty`
+  permite resolver configuraciones nativas con datasets o transformaciones opacas.
+- `integerAxis`, `numberFormat`, `valueFormatter` y `colorByPoint` simplifican los
+  casos habituales sin reconstruir ejes ni tooltips.
+- `optionMerge: 'preserve'` combina objetos de presentación admitidos. El valor
+  predeterminado sigue siendo `'replace'`; arreglos y `series` siempre se reemplazan.
+- `theme` y `tokens` controlan gráfica, controles, estados, tabla y exportaciones.
+  `exportBackground: 'transparent'` permite exportar sin fondo.
+- `tableMode="always"` o `tableMode="toggle"` funcionan con `[tools]="false"`.
+  `exports` e `interactionControls` permiten reducir la barra de herramientas.
+- `LUMINA_MESSAGES`, `config.messages` y el input `messages` personalizan textos
+  y etiquetas accesibles. `locale` sigue controlando solo el formato numérico.
+- Series sin nombre reciben un nombre alternativo localizado, también en CSV/JSON.
+
+Para medir el motor: `node scripts/benchmark-engine.mjs`. Los resultados quedan en
+`dist/engine-benchmark/results.json`; no equivalen al tamaño total ni al rendimiento
+real de una aplicación Angular en navegador.

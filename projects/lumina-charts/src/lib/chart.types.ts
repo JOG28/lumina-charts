@@ -19,6 +19,20 @@ export interface ChartConfig {
   type: ChartType;
   data?: ChartData;
   option?: EChartsOption;
+  /** Default replace preserves the original top-level override behavior. */
+  optionMerge?: 'replace' | 'preserve';
+  /** Overrides inferred emptiness, including opaque native datasets/transforms. */
+  empty?: boolean;
+  /** Text overrides are independent of numeric locale. */
+  messages?: Partial<ChartMessages>;
+  tokens?: Partial<ChartTokens>;
+  exportBackground?: string;
+  /** Applied to generated value axes. */
+  integerAxis?: boolean;
+  numberFormat?: Intl.NumberFormatOptions;
+  valueFormatter?: (value: number) => string;
+  /** Color generated bar/scatter points using the palette. */
+  colorByPoint?: boolean;
   theme?: ChartTheme;
   colors?: string[];
   legend?: boolean;
@@ -46,3 +60,40 @@ export interface ChartClick { name: string; seriesName?: string; dataIndex?: num
 export interface ChartInteraction { type: 'datazoom' | 'legendselectchanged' | 'brushselected'; payload: unknown; }
 export interface ChartExport { format: 'svg' | 'png' | 'csv' | 'json'; content: string; filename: string; }
 export interface ChartLayout { width?: number; reducedMotion?: boolean; }
+
+export interface ChartTokens {
+  surface: string;
+  text: string;
+  border: string;
+  grid: string;
+  focus: string;
+  accent: string;
+  exportBackground: string;
+}
+export interface ChartMessages {
+  chartLabel: string;
+  back: string;
+  tools: string;
+  zoomIn: string;
+  zoomOut: string;
+  resetZoom: string;
+  showData: string;
+  hideData: string;
+  loading: string;
+  empty: string;
+  error: string;
+  dataLabel: string;
+  tableLimit: string;
+  exportReady: string;
+  exportPrepared: string;
+  exportSvg: string;
+  exportPng: string;
+  exportCsv: string;
+  exportJson: string;
+  category: string;
+  series: string;
+  name: string;
+  size: string;
+  interval: string;
+  frequency: string;
+}
